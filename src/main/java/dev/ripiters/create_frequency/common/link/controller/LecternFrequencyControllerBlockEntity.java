@@ -15,13 +15,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.common.ForgeMod;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -30,8 +31,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 public class LecternFrequencyControllerBlockEntity extends SmartBlockEntity {
 
@@ -49,8 +50,8 @@ public class LecternFrequencyControllerBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    protected void write(CompoundTag compound, boolean clientPacket) {
-        super.write(compound, clientPacket);
+    protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+        super.write(compound, registries, clientPacket);
         ListTag list = new ListTag();
         for (float f : frequencies) {
             list.add(FloatTag.valueOf(f));
@@ -61,8 +62,8 @@ public class LecternFrequencyControllerBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    public void writeSafe(CompoundTag compound) {
-        super.writeSafe(compound);
+    public void writeSafe(CompoundTag compound, HolderLookup.Provider registries) {
+        super.writeSafe(compound, registries);
         ListTag list = new ListTag();
         for (float f : frequencies) {
             list.add(FloatTag.valueOf(f));
@@ -71,8 +72,8 @@ public class LecternFrequencyControllerBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag compound, boolean clientPacket) {
-        super.read(compound, clientPacket);
+    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+        super.read(compound, registries, clientPacket);
         frequencies.clear();
         if (compound.contains("Frequencies", Tag.TAG_LIST)) {
             ListTag list = compound.getList("Frequencies", Tag.TAG_FLOAT);
@@ -200,7 +201,7 @@ public class LecternFrequencyControllerBlockEntity extends SmartBlockEntity {
     }
 
     public static boolean playerInRange(Player player, Level world, BlockPos pos) {
-        double reach = 0.4 * player.getAttributeValue(ForgeMod.BLOCK_REACH.get());
+        double reach = 0.4 * player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE);
         return player.distanceToSqr(Vec3.atCenterOf(pos)) < reach * reach;
     }
 

@@ -156,7 +156,7 @@ public class FrequencyControllerScreen extends AbstractSimiContainerScreen<Frequ
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalDelta, double delta) {
         for (EditBox input : hzInputs) {
             if (input.isMouseOver(mouseX, mouseY)) {
                 try {
@@ -168,7 +168,7 @@ public class FrequencyControllerScreen extends AbstractSimiContainerScreen<Frequ
                 } catch (NumberFormatException ignored) {}
             }
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, horizontalDelta, delta);
     }
 
     @Override
@@ -200,7 +200,7 @@ public class FrequencyControllerScreen extends AbstractSimiContainerScreen<Frequ
                 values.add(Math.min(1000f, Math.max(0f, f)));
             } catch (NumberFormatException e) { values.add(0f); }
         }
-        CFPackets.CHANNEL.sendToServer(new FrequencyControllerBindPacket(values, Optional.empty()));
+        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new FrequencyControllerBindPacket(values, Optional.empty()));
         super.removed();
     }
 

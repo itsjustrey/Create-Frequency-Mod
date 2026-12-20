@@ -7,6 +7,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.level.Level;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
@@ -109,14 +110,14 @@ public class FrequencyLinkBehaviour extends BlockEntityBehaviour implements IFre
     private FrequencyNetworkHandler getHandler() { return CreateFrequency.FREQUENCY_NETWORK_HANDLER; }
 
     @Override
-    public void write(CompoundTag nbt, boolean clientPacket) {
+    public void write(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
         nbt.putFloat("Frequency", frequency);
-        super.write(nbt, clientPacket);
+        super.write(nbt, registries, clientPacket);
     }
 
     @Override
-    public void read(CompoundTag nbt, boolean clientPacket) {
+    public void read(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
         this.frequency = nbt.getFloat("Frequency");
-        super.read(nbt, clientPacket);
+        super.read(nbt, registries, clientPacket);
     }
 }

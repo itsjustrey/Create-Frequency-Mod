@@ -1,25 +1,33 @@
 package dev.ripiters.create_frequency;
 
 import dev.ripiters.create_frequency.client.FrequencyLinkClientHandler;
+import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
+import dev.ripiters.create_frequency.common.CFItems;
 import dev.ripiters.create_frequency.common.link.controller.FrequencyControllerClientHandler;
+import dev.ripiters.create_frequency.common.link.controller.FrequencyControllerItemRenderer;
 import dev.ripiters.create_frequency.config.FrequencyConfig;
 import net.createmod.catnip.config.ui.BaseConfigScreen;
 import net.minecraft.client.player.Input;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.ConfigScreenHandler;
-import net.minecraftforge.client.event.InputEvent;
-import net.minecraftforge.client.event.MovementInputUpdateEvent;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 
-@Mod.EventBusSubscriber(modid = CreateFrequency.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
+@EventBusSubscriber(modid = CreateFrequency.MODID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
 public class CreateFrequencyClient {
+    public static void registerConfigScreen(net.neoforged.fml.ModContainer container) {
+        container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
+            (mod, parent) -> new BaseConfigScreen(parent, CreateFrequency.MODID)
+                .withSpecs(null, FrequencyConfig.CLIENT.specification, null));
+    }
 
     @SubscribeEvent
     public static void onMovementInput(MovementInputUpdateEvent event) {
@@ -46,24 +54,22 @@ public class CreateFrequencyClient {
     }
 
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
+    public static void onClientTick(ClientTickEvent.Post event) {
         FrequencyControllerClientHandler.tick();
         FrequencyLinkClientHandler.tick();
     }
 
-    @Mod.EventBusSubscriber(modid = CreateFrequency.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    @EventBusSubscriber(modid = CreateFrequency.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ModEvents {
+        @SubscribeEvent
+        public static void registerItemExtensions(RegisterClientExtensionsEvent event) {
+            event.registerItem(SimpleCustomRenderer.create(CFItems.FREQUENCY_CONTROLLER.get(),
+                new FrequencyControllerItemRenderer()), CFItems.FREQUENCY_CONTROLLER.get());
+        }
 
         @SuppressWarnings("removal")
         @SubscribeEvent
         public static void onLoadComplete(FMLLoadCompleteEvent event) {
-            FMLJavaModLoadingContext.get().registerExtensionPoint(
-                    ConfigScreenHandler.ConfigScreenFactory.class,
-                    () -> new ConfigScreenHandler.ConfigScreenFactory((minecraft, parent) ->
-                            new BaseConfigScreen(parent, CreateFrequency.MODID)
-                                    .withSpecs(null, FrequencyConfig.CLIENT.specification, null))
-            );
             CreateFrequency.LOGGER.info("Create Frequency: Config Screen Factory registered successfully.");
         }
 
@@ -76,9 +82,9 @@ public class CreateFrequencyClient {
         }
 
         @SubscribeEvent
-        public static void registerGuiOverlays(RegisterGuiOverlaysEvent event) {
-            event.registerAbove(VanillaGuiOverlay.HOTBAR.id(),
-                    "frequency_controller",
+        public static void registerGuiOverlays(RegisterGuiLayersEvent event) {
+            event.registerAbove(VanillaGuiLayers.HOTBAR,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(CreateFrequency.MODID, "frequency_controller"),
                     FrequencyControllerClientHandler.OVERLAY);
         }
     }

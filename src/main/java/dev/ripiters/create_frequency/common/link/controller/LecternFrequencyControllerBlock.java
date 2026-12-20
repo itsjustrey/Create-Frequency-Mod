@@ -48,8 +48,7 @@ public class LecternFrequencyControllerBlock extends LecternBlock
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        ItemStack stack = player.getItemInHand(hand);
+    public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!player.isShiftKeyDown() && LecternFrequencyControllerBlockEntity.playerInRange(player, level, pos)) {
             if (!level.isClientSide)
                 withBlockEntityDo(level, pos, be -> be.tryStartUsing(player));
@@ -94,7 +93,7 @@ public class LecternFrequencyControllerBlock extends LecternBlock
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, BlockGetter level, BlockPos pos, Player player) {
+    public ItemStack getCloneItemStack(BlockState state, HitResult target, net.minecraft.world.level.LevelReader level, BlockPos pos, Player player) {
         return Blocks.LECTERN.getCloneItemStack(state, target, level, pos, player);
     }
 

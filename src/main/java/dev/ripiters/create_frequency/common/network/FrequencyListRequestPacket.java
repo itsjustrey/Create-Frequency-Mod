@@ -2,14 +2,24 @@ package dev.ripiters.create_frequency.common.network;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import dev.ripiters.create_frequency.CreateFrequency;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.function.Supplier;
 
-public class FrequencyListRequestPacket {
+public class FrequencyListRequestPacket implements CustomPacketPayload {
+    public static final Type<FrequencyListRequestPacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CreateFrequency.MODID, "frequency_list_request"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, FrequencyListRequestPacket> STREAM_CODEC = StreamCodec.of((buf, packet) -> packet.encode(buf), FrequencyListRequestPacket::decode);
+    @Override
+    public Type<FrequencyListRequestPacket> type() { return TYPE; }
+
 
     private final BlockPos pos;
 
@@ -25,9 +35,9 @@ public class FrequencyListRequestPacket {
         buf.writeBlockPos(pos);
     }
 
-    public void handle(Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            ServerPlayer player = ctx.get().getSender();
+    public void handle(IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            ServerPlayer player = (ServerPlayer) ctx.player();
             if (player == null) {
                 return;
             }
@@ -37,11 +47,10 @@ public class FrequencyListRequestPacket {
                 return;
             }
 
-            CFPackets.CHANNEL.send(
-                    PacketDistributor.PLAYER.with(() -> player),
+            PacketDistributor.sendToPlayer(
+                    player,
                     new FrequencyListResponsePacket(pos, FrequencyNetworkHandler.getActiveFrequencies(level))
             );
         });
-        ctx.get().setPacketHandled(true);
     }
 }

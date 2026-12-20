@@ -1,0 +1,6 @@
+{
+  "values": [
+    "create_frequency:frequency_transmitter",
+    "create_frequency:frequency_receiver"
+  ]
+}

@@ -10,11 +10,10 @@ import dev.ripiters.create_frequency.common.network.CFPackets;
 import dev.ripiters.create_frequency.common.network.FrequencyNetworkHandler;
 import dev.ripiters.create_frequency.config.FrequencyConfig;
 import net.createmod.catnip.lang.FontHelper;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.slf4j.Logger;
 
 @Mod(CreateFrequency.MODID)
@@ -31,27 +30,31 @@ public class CreateFrequency {
             );
 
     @SuppressWarnings("removal")
-    public CreateFrequency() {
-        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-        ModLoadingContext modLoadingContext = ModLoadingContext.get();
+    public CreateFrequency(IEventBus modEventBus, ModContainer modContainer) {
 
         REGISTRATE.registerEventListeners(modEventBus);
+        CFCreativeTabs.register(modEventBus);
+        REGISTRATE.setCreativeTab(CFCreativeTabs.MAIN);
+        REGISTRATE.defaultCreativeTab(CFCreativeTabs.MAIN.getKey());
 
         modEventBus.addListener(CFCreativeTabEvents::addCreativeContents);
         CFBlocks.register();
         CFItems.register();
         CFBlockEntityTypes.register();
         CFMenuTypes.register();
+        CFDataComponents.register(modEventBus);
 
-        FrequencyConfig.register(modLoadingContext);
+        FrequencyConfig.register(modContainer);
 
         modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(CFPackets::register);
+        if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT)
+            CreateFrequencyClient.registerConfigScreen(modContainer);
 
         CreateFrequency.LOGGER.debug("Create Frequency Registration complete.");
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(CFPackets::register);
         CreateFrequency.LOGGER.debug("Create Frequency Common Setup complete.");
     }
 

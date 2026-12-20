@@ -7,7 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraftforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
 
 public class FrequencyLinkGenerator extends SpecialBlockStateGen {
 
@@ -34,6 +34,6 @@ public class FrequencyLinkGenerator extends SpecialBlockStateGen {
         if (state.hasProperty(BlockStateProperties.POWERED) && state.getValue(BlockStateProperties.POWERED))
             variant += "_powered";
 
-        return prov.models().getExistingFile(prov.modLoc("block/frequency_link/" + variant));
+        return prov.models().getExistingFile(prov.modLoc("block/frequency_bridge/" + variant));
     }
 }

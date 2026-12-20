@@ -7,7 +7,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
@@ -27,8 +27,13 @@ public abstract class FrequencyControllerPacketBase {
 
     public void handle(ServerPlayer player) {
         if (this.lecternPos != null) {
+            if (!player.level().isLoaded(this.lecternPos)
+                || !LecternFrequencyControllerBlockEntity.playerInRange(player, player.level(), this.lecternPos))
+                return;
             BlockEntity be = player.level().getBlockEntity(this.lecternPos);
             if (!(be instanceof LecternFrequencyControllerBlockEntity lectern))
+                return;
+            if (!lectern.isUsedBy(player))
                 return;
             handleLectern(player, lectern);
         } else {
@@ -42,12 +47,11 @@ public abstract class FrequencyControllerPacketBase {
         }
     }
 
-    public void handle(Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            ServerPlayer player = ctx.get().getSender();
+    public void handle(IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            ServerPlayer player = (ServerPlayer) ctx.player();
             if (player != null) handle(player);
         });
-        ctx.get().setPacketHandled(true);
     }
 
     protected abstract void encodeData(FriendlyByteBuf buf);

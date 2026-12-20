@@ -1,6 +1,5 @@
 package dev.ripiters.create_frequency.common.link.controller;
 
-import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
 import dev.ripiters.create_frequency.client.gui.FrequencyControllerMenu;
 import dev.ripiters.create_frequency.common.CFBlocks;
 import dev.ripiters.create_frequency.common.CFDataComponents;
@@ -25,13 +24,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+
 
 import java.util.List;
-import java.util.function.Consumer;
 import javax.annotation.Nonnull;
 
 public class FrequencyControllerItem extends Item implements MenuProvider {
@@ -89,7 +86,7 @@ public class FrequencyControllerItem extends Item implements MenuProvider {
 
         if (player.isShiftKeyDown() && hand == InteractionHand.MAIN_HAND) {
             if (!world.isClientSide && player instanceof ServerPlayer sp && sp.mayBuild())
-                NetworkHooks.openScreen(sp, this, buf -> buf.writeItem(heldItem));
+                sp.openMenu(this, buf -> ItemStack.STREAM_CODEC.encode(buf, heldItem));
             return InteractionResultHolder.success(heldItem);
         }
 
@@ -152,7 +149,7 @@ public class FrequencyControllerItem extends Item implements MenuProvider {
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void appendHoverText(@Nonnull ItemStack stack, Level level, @Nonnull List<Component> tooltip, @Nonnull TooltipFlag flag) {
+    public void appendHoverText(@Nonnull ItemStack stack, Item.TooltipContext context, @Nonnull List<Component> tooltip, @Nonnull TooltipFlag flag) {
         List<Float> binds = CFDataComponents.getBinds(stack);
         if (FrequencyConfig.CLIENT.enableControllerAdvancedTooltip.get()) {
             for (int i = 0; i < binds.size(); i++) {
@@ -171,9 +168,4 @@ public class FrequencyControllerItem extends Item implements MenuProvider {
         }
     }
 
-    @Override
-    @OnlyIn(Dist.CLIENT)
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(SimpleCustomRenderer.create(this, new FrequencyControllerItemRenderer()));
-    }
 }

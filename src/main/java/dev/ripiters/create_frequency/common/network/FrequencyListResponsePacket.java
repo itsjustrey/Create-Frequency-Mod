@@ -2,15 +2,25 @@ package dev.ripiters.create_frequency.common.network;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import dev.ripiters.create_frequency.CreateFrequency;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.List;
 import java.util.function.Supplier;
 
-public class FrequencyListResponsePacket {
+public class FrequencyListResponsePacket implements CustomPacketPayload {
+    public static final Type<FrequencyListResponsePacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CreateFrequency.MODID, "frequency_list_response"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, FrequencyListResponsePacket> STREAM_CODEC = StreamCodec.of((buf, packet) -> packet.encode(buf), FrequencyListResponsePacket::decode);
+    @Override
+    public Type<FrequencyListResponsePacket> type() { return TYPE; }
+
 
     private final BlockPos pos;
     private final List<FrequencyNetworkHandler.FrequencyListEntry> entries;
@@ -31,9 +41,8 @@ public class FrequencyListResponsePacket {
         buf.writeCollection(entries, FrequencyListResponsePacket::writeEntry);
     }
 
-    public void handle(Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandler.handle(pos, entries)));
-        ctx.get().setPacketHandled(true);
+    public void handle(IPayloadContext ctx) {
+        ctx.enqueueWork(() -> ClientHandler.handle(pos, entries));
     }
 
     private static FrequencyNetworkHandler.FrequencyListEntry readEntry(FriendlyByteBuf buf) {

@@ -13,9 +13,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.jetbrains.annotations.ApiStatus.Internal;
 
@@ -29,11 +29,11 @@ public class CFCreativeTabs {
     private static final DeferredRegister<CreativeModeTab> REGISTER =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreateFrequency.MODID);
 
-    public static final RegistryObject<CreativeModeTab> MAIN = REGISTER.register("main", () -> CreativeModeTab.builder()
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = REGISTER.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup." + CreateFrequency.MODID + ".main"))
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
             .icon(() -> CFBlocks.FREQUENCY_TRANSMITTER.asStack())
-            .displayItems(new RegistrateDisplayItemsGenerator())
+            .displayItems((parameters, output) -> {})
             .build());
 
     @Internal
@@ -72,7 +72,7 @@ public class CFCreativeTabs {
         private List<Item> collectBlocks() {
             List<Item> items = new ReferenceArrayList<>();
             // Używamy REGISTRATE Twojego moda zamiast Create.registrate()
-            for (RegistryEntry<Block> entry : REGISTRATE.getAll(Registries.BLOCK)) {
+            for (RegistryEntry<Block, Block> entry : REGISTRATE.getAll(Registries.BLOCK)) {
                 if (!CreateRegistrate.isInCreativeTab(entry, MAIN))
                     continue;
                 Item item = entry.get().asItem();
@@ -84,7 +84,7 @@ public class CFCreativeTabs {
 
         private List<Item> collectItems(Predicate<Item> filter) {
             List<Item> items = new ReferenceArrayList<>();
-            for (RegistryEntry<Item> entry : REGISTRATE.getAll(Registries.ITEM)) {
+            for (RegistryEntry<Item, Item> entry : REGISTRATE.getAll(Registries.ITEM)) {
                 if (!CreateRegistrate.isInCreativeTab(entry, MAIN))
                     continue;
                 Item item = entry.get();

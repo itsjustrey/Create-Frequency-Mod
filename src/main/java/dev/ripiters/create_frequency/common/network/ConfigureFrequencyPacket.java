@@ -3,14 +3,24 @@ package dev.ripiters.create_frequency.common.network;
 import dev.ripiters.create_frequency.common.link.FrequencyBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import dev.ripiters.create_frequency.CreateFrequency;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.function.Supplier;
 
-public class ConfigureFrequencyPacket {
+public class ConfigureFrequencyPacket implements CustomPacketPayload {
+    public static final Type<ConfigureFrequencyPacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CreateFrequency.MODID, "configure_frequency"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, ConfigureFrequencyPacket> STREAM_CODEC = StreamCodec.of((buf, packet) -> packet.encode(buf), ConfigureFrequencyPacket::decode);
+    @Override
+    public Type<ConfigureFrequencyPacket> type() { return TYPE; }
+
 
     private final BlockPos pos;
     private final float frequency;
@@ -35,10 +45,11 @@ public class ConfigureFrequencyPacket {
         buf.writeBoolean(keepExistingNameWhenBlank);
     }
 
-    public void handle(Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            ServerPlayer player = ctx.get().getSender();
+    public void handle(IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            ServerPlayer player = (ServerPlayer) ctx.player();
             if (player == null) return;
+            if (!player.mayBuild() || !Float.isFinite(frequency) || frequency < 0) return;
             Level level = player.level();
 
             if (player.blockPosition().distSqr(pos) > 4096) return;
@@ -73,6 +84,5 @@ public class ConfigureFrequencyPacket {
             frequencyBE.setChanged();
             level.sendBlockUpdated(pos, be.getBlockState(), be.getBlockState(), 3);
         });
-        ctx.get().setPacketHandled(true);
     }
 }

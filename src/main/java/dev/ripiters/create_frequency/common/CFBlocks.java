@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.MapColor;
 
-import static com.simibubi.create.foundation.data.ModelGen.customItemModel;
 import static com.simibubi.create.foundation.data.TagGen.axeOnly;
 import static com.simibubi.create.foundation.data.TagGen.axeOrPickaxe;
 
@@ -31,7 +30,9 @@ public class CFBlocks {
                     .blockstate(new FrequencyLinkGenerator()::generate)
                     .addLayer(() -> RenderType::cutoutMipped)
                     .item()
-                    .transform(customItemModel("_", "transmitter"))
+                    .model((c, p) -> p.withExistingParent(c.getName(),
+                            p.modLoc("block/frequency_bridge/transmitter")))
+                    .build()
                     .register();
 
     public static final BlockEntry<FrequencySignalReceiver> FREQUENCY_RECEIVER =

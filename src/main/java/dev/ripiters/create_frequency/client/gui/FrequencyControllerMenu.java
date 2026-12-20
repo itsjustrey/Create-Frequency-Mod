@@ -2,15 +2,15 @@ package dev.ripiters.create_frequency.client.gui;
 
 import com.simibubi.create.foundation.gui.menu.GhostItemMenu;
 import dev.ripiters.create_frequency.common.CFMenuTypes;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 public class FrequencyControllerMenu extends GhostItemMenu<ItemStack> {
 
-    public FrequencyControllerMenu(MenuType<?> type, int id, Inventory inv, FriendlyByteBuf extraData) {
+    public FrequencyControllerMenu(MenuType<?> type, int id, Inventory inv, RegistryFriendlyByteBuf extraData) {
         super(type, id, inv, extraData);
     }
 
@@ -23,8 +23,8 @@ public class FrequencyControllerMenu extends GhostItemMenu<ItemStack> {
     }
 
     @Override
-    protected ItemStack createOnClient(FriendlyByteBuf extraData) {
-        return extraData.readItem();
+    protected ItemStack createOnClient(RegistryFriendlyByteBuf extraData) {
+        return ItemStack.STREAM_CODEC.decode(extraData);
     }
 
     @Override

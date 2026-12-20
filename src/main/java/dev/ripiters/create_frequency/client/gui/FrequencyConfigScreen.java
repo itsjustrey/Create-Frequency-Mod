@@ -104,7 +104,7 @@ public class FrequencyConfigScreen extends AbstractSimiScreen {
         confirmButton.withCallback(this::onClose);
         addRenderableWidget(confirmButton);
 
-        CFPackets.CHANNEL.sendToServer(new FrequencyListRequestPacket(pos));
+        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new FrequencyListRequestPacket(pos));
     }
 
     @Override
@@ -136,12 +136,12 @@ public class FrequencyConfigScreen extends AbstractSimiScreen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalDelta, double delta) {
         if (selectorOpen && isSelectorInteraction(mouseX, mouseY)) {
             selectByScroll(delta);
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, horizontalDelta, delta);
     }
 
     @Override
@@ -234,7 +234,7 @@ public class FrequencyConfigScreen extends AbstractSimiScreen {
 
         String nameToSave = nameInput.getValue().trim();
         boolean keepExistingName = !explicitNameDecision && nameToSave.isEmpty();
-        CFPackets.CHANNEL.sendToServer(new ConfigureFrequencyPacket(pos, frequency, nameToSave, keepExistingName));
+        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new ConfigureFrequencyPacket(pos, frequency, nameToSave, keepExistingName));
         super.removed();
     }
 

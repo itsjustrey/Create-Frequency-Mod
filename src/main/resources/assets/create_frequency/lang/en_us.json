@@ -17,5 +17,6 @@
   "create_frequency.tooltip.frequency_link.center": "Configured Frequency",
   "block.create_frequency.frequency_transmitter": "Redstone Frequency Link",
   "block.create_frequency.frequency_receiver": "Redstone Frequency Link Receiver",
+  "block.create_frequency.lectern_frequency_controller": "Lectern Frequency Controller",
   "item.create_frequency.frequency_controller": "Frequency Controller"
 }

@@ -26,8 +26,8 @@ import net.minecraft.world.item.ItemStack;
 
 public class FrequencyControllerItemRenderer extends CustomRenderedItemModelRenderer {
 
-    protected static final PartialModel POWERED = PartialModel.of(new ResourceLocation("create_frequency", "item/frequency_controller/powered"));
-    protected static final PartialModel BUTTON = PartialModel.of(new ResourceLocation("create_frequency", "item/frequency_controller/button"));
+    protected static final PartialModel POWERED = PartialModel.of(ResourceLocation.fromNamespaceAndPath("create_frequency", "item/frequency_controller/powered"));
+    protected static final PartialModel BUTTON = PartialModel.of(ResourceLocation.fromNamespaceAndPath("create_frequency", "item/frequency_controller/button"));
 
     static LerpedFloat equipProgress;
     static List<LerpedFloat> buttons;

@@ -17,5 +17,5 @@
       "rolls": 1.0
     }
   ],
-  "random_sequence": "create_frequency:blocks/frequency_receiver"
+  "random_sequence": "create_frequency:blocks/frequency_transmitter"
 }

@@ -5,6 +5,11 @@ import dev.ripiters.create_frequency.common.link.controller.FrequencyControllerS
 import dev.ripiters.create_frequency.common.link.controller.LecternFrequencyControllerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import dev.ripiters.create_frequency.CreateFrequency;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.UnknownNullability;
@@ -12,7 +17,12 @@ import org.jetbrains.annotations.UnknownNullability;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class FrequencyControllerInputPacket extends FrequencyControllerPacketBase {
+public class FrequencyControllerInputPacket extends FrequencyControllerPacketBase implements CustomPacketPayload {
+    public static final Type<FrequencyControllerInputPacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CreateFrequency.MODID, "frequency_controller_input"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, FrequencyControllerInputPacket> STREAM_CODEC = StreamCodec.of((buf, packet) -> packet.encode(buf), FrequencyControllerInputPacket::decode);
+    @Override
+    public Type<FrequencyControllerInputPacket> type() { return TYPE; }
+
 
     private final Collection<Integer> activatedButtons;
     private final boolean press;
@@ -30,7 +40,7 @@ public class FrequencyControllerInputPacket extends FrequencyControllerPacketBas
     public static FrequencyControllerInputPacket decode(FriendlyByteBuf buf) {
         List<Integer> activatedButtons = buf.readList(FriendlyByteBuf::readVarInt);
         boolean press = buf.readBoolean();
-        BlockPos lecternPos = buf.readNullable(FriendlyByteBuf::readBlockPos);
+        BlockPos lecternPos = buf.readNullable(buffer -> buffer.readBlockPos());
         return new FrequencyControllerInputPacket(activatedButtons, press, Optional.ofNullable(lecternPos));
     }
 
@@ -38,7 +48,7 @@ public class FrequencyControllerInputPacket extends FrequencyControllerPacketBas
     public void encodeData(FriendlyByteBuf buf) {
         buf.writeCollection(new ArrayList<>(activatedButtons), FriendlyByteBuf::writeVarInt);
         buf.writeBoolean(press);
-        buf.writeNullable(getLecternPos(), FriendlyByteBuf::writeBlockPos);
+        buf.writeNullable(getLecternPos(), (buffer, position) -> buffer.writeBlockPos(position));
     }
 
     public void encode(FriendlyByteBuf buf) {
@@ -48,6 +58,8 @@ public class FrequencyControllerInputPacket extends FrequencyControllerPacketBas
     @Override
     protected void handleItem(ServerPlayer player, ItemStack heldItem) {
         if (player.isSpectator() && press) return;
+        if (activatedButtons.size() > 6
+            || activatedButtons.stream().anyMatch(index -> index < 0 || index >= 6)) return;
 
         List<Float> frequencies = activatedButtons.stream()
                 .map(i -> FrequencyControllerItem.getBindFrequency(heldItem, i))

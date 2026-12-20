@@ -1,0 +1,6 @@
+{
+  "block.create_frequency.frequency_receiver": "Frequency Receiver",
+  "block.create_frequency.frequency_transmitter": "Frequency Transmitter",
+  "block.create_frequency.lectern_frequency_controller": "Lectern Frequency Controller",
+  "item.create_frequency.frequency_controller": "Frequency Controller"
+}

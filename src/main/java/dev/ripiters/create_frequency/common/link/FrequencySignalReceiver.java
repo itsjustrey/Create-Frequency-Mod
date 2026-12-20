@@ -28,8 +28,8 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nonnull;
 
@@ -63,11 +63,10 @@ public class FrequencySignalReceiver extends WrenchableDirectionalBlock implemen
 
     @Override
     @Nonnull
-    public InteractionResult use(@Nonnull BlockState state, @Nonnull Level level, @Nonnull BlockPos pos, @Nonnull Player player, @Nonnull InteractionHand hand, @Nonnull BlockHitResult hit) {
+    public InteractionResult useWithoutItem(@Nonnull BlockState state, @Nonnull Level level, @Nonnull BlockPos pos, @Nonnull Player player, @Nonnull BlockHitResult hit) {
         if (player.isShiftKeyDown()) return InteractionResult.PASS;
         // Wrench in main hand is handled by onWrenched(); do not open GUI.
-        if (hand == InteractionHand.MAIN_HAND
-                && player.getMainHandItem().getItem() instanceof com.simibubi.create.content.equipment.wrench.WrenchItem) {
+        if (player.getMainHandItem().getItem() instanceof com.simibubi.create.content.equipment.wrench.WrenchItem) {
             return InteractionResult.PASS;
         }
 
@@ -131,7 +130,7 @@ public class FrequencySignalReceiver extends WrenchableDirectionalBlock implemen
     }
 
     @Override
-    public boolean isPathfindable(@Nonnull BlockState state, @Nonnull BlockGetter getter, @Nonnull BlockPos pos, @Nonnull PathComputationType pathComputationType) {
+    public boolean isPathfindable(@Nonnull BlockState state, @Nonnull PathComputationType pathComputationType) {
         return false;
     }
 
